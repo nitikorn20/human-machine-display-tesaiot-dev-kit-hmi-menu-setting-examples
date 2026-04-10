@@ -1,84 +1,82 @@
-# Human Machine Display with TESAIoT Dev Kit
+# EP05 WiFi List (HMI Menu & Setting)
 
-Code examples for the `HMI Menu & Setting` section of the course. This repository is organized by lesson branch so learners can focus on one runnable project at a time without splitting the material into many repositories.
+ตัวอย่างนี้สอนการทำหน้า `WiFi Scan List` บน LVGL โดยใช้โครง `Menu Navigation` จาก EP04 และเปลี่ยนมาใช้การสแกน WiFi จริงผ่าน WCM บน CM55 แบบ single-core
 
-## Branch Policy
+## เป้าหมายการเรียนรู้
 
-- `main` is an index branch only. It is used for navigation, branch mapping, and clone instructions.
-- `ep01` to `ep07` are lesson branches. Each branch is a standalone snapshot for one episode.
-- These episode branches are not intended to be merged back into `main`.
-- GitHub may show `Compare & pull request` suggestions for recent branch pushes. In this repository, those suggestions can be ignored.
+1. เข้าใจการแยกส่วน `UI Page` และ `Scan Service`
+2. เรียกสแกน WiFi จริง แล้วอัปเดตรายการ AP แบบ dynamic
+3. อ่านค่า `SSID / RSSI / Security` และแสดงบน HMI
+4. เตรียมต่อยอดไป EP ถัดไปเรื่อง connect และ save profile
 
-## Repository Layout
+## ไฟล์สำคัญของโปรเจค
 
-- `main`: index branch for course navigation, branch map, and clone instructions
-- `ep01-basic-label`: first LVGL label screen with logo, title, and subtitle
-- `ep02-button-event`: button event handling and counter logic
-- `ep03-text-input-keyboard`: text input, keyboard, and mode switching
-- `ep04-menu-navigation`: menu shell with header, tabs, and page routing
-- `ep05-wifi-list`: dynamic WiFi scan list and AP selection flow
-- `ep06-wifi-profile-nvm`: WiFi profile form with save/load/clear to NVM
-- `ep07-final-wifi-manager`: final WiFi Manager runtime flow
+1. `proj_cm55/main.c`
+2. `proj_cm55/app_ui/nav/ui_menu_navigation.c`
+3. `proj_cm55/app_ui/nav/menu_nav_logic.c`
+4. `proj_cm55/app_ui/nav/ui_menu_layout.h`
+5. `proj_cm55/app_ui/wifi_list/ui_wifi_list_page.c`
+6. `proj_cm55/app_ui/wifi_list/ui_wifi_list_page.h`
+7. `proj_cm55/app_ui/wifi_list/wifi_scan_service.c`
+8. `proj_cm55/app_ui/wifi_list/wifi_scan_service.h`
+9. `proj_cm55/app_ui/wifi_list/wifi_scan_types.h`
+10. `proj_cm55/app_ui/assets/app_logo.c`
+11. `proj_cm55/Makefile`
 
-## Quick Links
+## ภาพรวมการทำงาน
 
-- [EP01: Basic Label](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep01-basic-label)
-- [EP02: Button Event](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep02-button-event)
-- [EP03: Text Input Keyboard](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep03-text-input-keyboard)
-- [EP04: Menu Navigation](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep04-menu-navigation)
-- [EP05: WiFi List](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep05-wifi-list)
-- [EP06: WiFi Profile NVM](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep06-wifi-profile-nvm)
-- [EP07: Final WiFi Manager](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep07-final-wifi-manager)
+1. ผู้ใช้เข้าแท็บ `WiFi` ในเมนูหลัก
+2. กดปุ่ม `Scan WiFi`
+3. `wifi_scan_service_start(...)` เรียก WCM scan (`cy_wcm_start_scan`)
+4. callback รับผล AP และเก็บลงรายการ
+5. timer ฝั่ง UI เรียก `wifi_scan_service_process(...)` เพื่อตรวจว่า scan เสร็จหรือยัง
+6. เมื่อเสร็จ จะ render รายการ AP ใหม่ และกดเลือกแต่ละแถวเพื่อดูรายละเอียด
 
-## Learning Path
+## วิธีใช้งานแบบสั้น (Workshop)
 
-| Episode | Branch | Open | Focus |
-| --- | --- | --- | --- |
-| EP01 | `ep01-basic-label` | [Open EP01](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep01-basic-label) | static label screen, title/subtitle layout, first LVGL UI |
-| EP02 | `ep02-button-event` | [Open EP02](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep02-button-event) | button callbacks, state updates, counter flow |
-| EP03 | `ep03-text-input-keyboard` | [Open EP03](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep03-text-input-keyboard) | textarea, keyboard, realtime vs confirmed input |
-| EP04 | `ep04-menu-navigation` | [Open EP04](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep04-menu-navigation) | header, tabs, sidebar, menu routing |
-| EP05 | `ep05-wifi-list` | [Open EP05](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep05-wifi-list) | WiFi scan flow, polling, AP list rendering |
-| EP06 | `ep06-wifi-profile-nvm` | [Open EP06](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep06-wifi-profile-nvm) | WiFi profile form, NVM persistence, load/save/clear |
-| EP07 | `ep07-final-wifi-manager` | [Open EP07](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep07-final-wifi-manager) | final WiFi Manager with connect, disconnect, retry, auto-connect |
-
-## Clone a Specific Episode
-
-Clone only the branch you need:
+### Step 1: ดึง dependencies ให้ครบ (ที่ `proj_cm55`)
 
 ```bash
-git clone --branch ep01-basic-label --single-branch https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples.git
-```
-
-Or clone once and switch branches:
-
-```bash
-git clone https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples.git
-cd human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples
-git switch ep07-final-wifi-manager
-```
-
-## Build Prerequisites
-
-- ModusToolbox with `make` available in terminal
-- TESAIoT Dev Kit / KIT_PSE84_AI target setup used by the lessons
-- 4.3-inch display and any runtime hardware required by the selected episode
-
-## Build Flow
-
-Each episode branch keeps the original embedded project at the repository root. In most branches, the CM55 build flow is:
-
-```bash
-cd proj_cm55
 make getlibs
-make build_proj TOOLCHAIN=GCC_ARM CONFIG=Debug
-make program TOOLCHAIN=GCC_ARM CONFIG=Debug
 ```
 
-Check the branch `README.md` for branch-specific notes, expected runtime behavior, and troubleshooting details.
+### Step 2: Build และ program (CM55)
 
-## Notes
+```bash
+make build
+make program
+```
 
-- This repository publishes code examples only.
-- The full teaching outline and lesson planning remain in the internal training workspace.
-- This repository covers `HMI Menu & Setting` only.
+### Step 3: ทดสอบบนบอร์ด
+
+1. หน้าแรกขึ้น `Home`
+2. กดแท็บ `WiFi` เพื่อเข้า `WiFi Scan List (EP05)`
+3. กด `Scan WiFi` แล้วสถานะเป็น `Scanning...`
+4. เมื่อสแกนเสร็จ จะเห็น AP list และ `AP: <count> | Seq: <n>`
+5. กด AP row เพื่อดูรายละเอียดที่ hint label
+
+## Serial Log ที่ควรเห็น
+
+1. `[WIFI_LIST] INIT`
+2. `[WIFI_LIST] RADIO_READY`
+3. `[WIFI_LIST] SCAN_START`
+4. `[WIFI_LIST] SCAN_DONE count=... seq=...`
+5. `[WIFI_LIST] SELECT ssid=... rssi=... sec=...`
+
+## หมายเหตุสำคัญ
+
+1. EP05 เน้น scan list เท่านั้น ยังไม่รวมขั้นตอน connect/save profile
+2. มีการ pre-init WiFi stack ตอนเริ่มระบบใน `cm55_gfx_task` (`wifi_scan_service_preinit`) เพื่อลดอาการหน่วงตอนกด Scan ครั้งแรก
+3. ใน `proj_cm55/Makefile` มี `CY_IGNORE += $(SEARCH_secure-sockets)` เพื่อหลีกเลี่ยงการดึงชั้น TLS socket ที่ไม่ใช้ใน EP นี้
+4. หาก build เจอ `cy_wcm.h` ไม่พบ ให้รัน `make getlibs` ใน `proj_cm55` ก่อน
+
+## เอกสารประกอบ
+
+1. [System Overview](docs/SYSTEM_OVERVIEW_AND_FLOW_TH.md)
+2. [Troubleshooting](docs/TROUBLESHOOTING_TH.md)
+3. [Design and Implementation](docs/design_and_implementation.md)
+4. [Using the Code Example](docs/using_the_code_example.md)
+5. [References](docs/REFERENCES_TH.md)
+
+
+
