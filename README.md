@@ -1,84 +1,108 @@
-# Human Machine Display with TESAIoT Dev Kit
+# Button Event Counter (HMI Menu & Setting)
 
-Code examples for the `HMI Menu & Setting` section of the course. This repository is organized by lesson branch so learners can focus on one runnable project at a time without splitting the material into many repositories.
+เอกสารนี้เป็นเวิร์กช็อประดับเริ่มต้น (Level 1) สำหรับสอนการใช้งาน `button event` บน LVGL ผ่านตัวอย่างตัวนับ `Count Up / Count Down / Reset`
 
-## Branch Policy
+## ข้อมูล Workshop
 
-- `main` is an index branch only. It is used for navigation, branch mapping, and clone instructions.
-- `ep01` to `ep07` are lesson branches. Each branch is a standalone snapshot for one episode.
-- These episode branches are not intended to be merged back into `main`.
-- GitHub may show `Compare & pull request` suggestions for recent branch pushes. In this repository, those suggestions can be ignored.
+- หัวข้อ: `Button Event Counter`
+- ระดับ: `Level 1`
+- เวลาเรียนวิดีโอแนะนำ: `<= 5 นาที`
+- ผลลัพธ์ที่คาดหวัง: แตะครั้งเดียวเปลี่ยนค่า 1 step และกดค้างแล้ววิ่งเร็วขึ้น
 
-## Repository Layout
+## เป้าหมายการเรียนรู้
 
-- `main`: index branch for course navigation, branch map, and clone instructions
-- `ep01-basic-label`: first LVGL label screen with logo, title, and subtitle
-- `ep02-button-event`: button event handling and counter logic
-- `ep03-text-input-keyboard`: text input, keyboard, and mode switching
-- `ep04-menu-navigation`: menu shell with header, tabs, and page routing
-- `ep05-wifi-list`: dynamic WiFi scan list and AP selection flow
-- `ep06-wifi-profile-nvm`: WiFi profile form with save/load/clear to NVM
-- `ep07-final-wifi-manager`: final WiFi Manager runtime flow
+เมื่อจบหัวข้อนี้ ผู้เรียนจะสามารถ:
 
-## Quick Links
+1. ผูก callback กับปุ่มใน LVGL ได้
+2. รับค่า `user_data` จากปุ่มเพื่อใช้ callback เดียวกันได้
+3. แยกโครงไฟล์ `UI` และ `Logic` เพื่อให้แก้ง่าย
+4. ทำปุ่มกดค้างแบบง่ายด้วย `LV_EVENT_LONG_PRESSED_REPEAT`
 
-- [EP01: Basic Label](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep01-basic-label)
-- [EP02: Button Event](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep02-button-event)
-- [EP03: Text Input Keyboard](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep03-text-input-keyboard)
-- [EP04: Menu Navigation](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep04-menu-navigation)
-- [EP05: WiFi List](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep05-wifi-list)
-- [EP06: WiFi Profile NVM](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep06-wifi-profile-nvm)
-- [EP07: Final WiFi Manager](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep07-final-wifi-manager)
+## โครงงานและไฟล์ที่ใช้
 
-## Learning Path
+- โปรเจค: `ep02_button_event`
+- ไฟล์หลัก:
+1. `proj_cm55/app_ui/ui_button_counter.c`
+2. `proj_cm55/app_ui/counter_logic.c`
+3. `proj_cm55/app_ui/counter_logic.h`
+4. `proj_cm55/main.c`
 
-| Episode | Branch | Open | Focus |
-| --- | --- | --- | --- |
-| EP01 | `ep01-basic-label` | [Open EP01](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep01-basic-label) | static label screen, title/subtitle layout, first LVGL UI |
-| EP02 | `ep02-button-event` | [Open EP02](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep02-button-event) | button callbacks, state updates, counter flow |
-| EP03 | `ep03-text-input-keyboard` | [Open EP03](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep03-text-input-keyboard) | textarea, keyboard, realtime vs confirmed input |
-| EP04 | `ep04-menu-navigation` | [Open EP04](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep04-menu-navigation) | header, tabs, sidebar, menu routing |
-| EP05 | `ep05-wifi-list` | [Open EP05](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep05-wifi-list) | WiFi scan flow, polling, AP list rendering |
-| EP06 | `ep06-wifi-profile-nvm` | [Open EP06](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep06-wifi-profile-nvm) | WiFi profile form, NVM persistence, load/save/clear |
-| EP07 | `ep07-final-wifi-manager` | [Open EP07](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep07-final-wifi-manager) | final WiFi Manager with connect, disconnect, retry, auto-connect |
+## ขั้นตอน Workshop
 
-## Clone a Specific Episode
+### Step 1: ตรวจ entrypoint ของหน้า UI
 
-Clone only the branch you need:
+- ตรวจใน `proj_cm55/main.c` ว่าเรียก `ui_button_counter_create()`
 
-```bash
-git clone --branch ep01-basic-label --single-branch https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples.git
-```
+### Step 2: ผูก event ของปุ่มแบบไม่ซับซ้อน
 
-Or clone once and switch branches:
+- ทำใน `proj_cm55/app_ui/ui_button_counter.c`
+- แนวทาง:
+1. `LV_EVENT_PRESSED` สำหรับแตะครั้งเดียว
+2. `LV_EVENT_LONG_PRESSED_REPEAT` สำหรับกดค้าง
+3. `RESET` ใช้ `LV_EVENT_PRESSED`
+
+### Step 3: จัด logic การนับใน callback เดียว
+
+- ทำใน `proj_cm55/app_ui/counter_logic.c`
+- พฤติกรรม:
+1. `PRESSED` ใช้ `tap_delta` (เช่น +1 / -1)
+2. `LONG_PRESSED_REPEAT` ใช้ `hold_repeat_delta` (เช่น +5 / -5)
+
+### Step 4: Build และ Flash
 
 ```bash
-git clone https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples.git
-cd human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples
-git switch ep07-final-wifi-manager
+make build
 ```
 
-## Build Prerequisites
+### Step 5: ตรวจผลลัพธ์
 
-- ModusToolbox with `make` available in terminal
-- TESAIoT Dev Kit / KIT_PSE84_AI target setup used by the lessons
-- 4.3-inch display and any runtime hardware required by the selected episode
+1. แตะ `UP` = +1
+2. แตะ `DOWN` = -1 (ไม่ติดลบ)
+3. กดค้าง `UP` = เพิ่มเร็วขึ้นด้วย step +5
+4. กดค้าง `DOWN` = ลดเร็วขึ้นด้วย step -5
+5. กด `RESET` = กลับ 0
 
-## Build Flow
+## ปรับแต่งเพิ่มได้เร็ว
 
-Each episode branch keeps the original embedded project at the repository root. In most branches, the CM55 build flow is:
+ปรับใน `proj_cm55/app_ui/ui_button_counter.c`:
 
-```bash
-cd proj_cm55
-make getlibs
-make build_proj TOOLCHAIN=GCC_ARM CONFIG=Debug
-make program TOOLCHAIN=GCC_ARM CONFIG=Debug
-```
+1. `s_up_action.hold_repeat_delta = 5;`
+2. `s_down_action.hold_repeat_delta = -5;`
 
-Check the branch `README.md` for branch-specific notes, expected runtime behavior, and troubleshooting details.
+ถ้าต้องการเร็วขึ้นอีก ให้เปลี่ยนเป็น `10/-10`
 
-## Notes
 
-- This repository publishes code examples only.
-- The full teaching outline and lesson planning remain in the internal training workspace.
-- This repository covers `HMI Menu & Setting` only.
+## Serial Monitor Log (จุดสำคัญ)
+
+ใน `proj_cm55/app_ui/counter_logic.c`:
+
+1. `#define COUNTER_LOG_ENABLE (1)` เปิด log
+2. เปลี่ยนเป็น `(0)` เพื่อปิด log
+
+ข้อความที่ควรเห็นใน Serial:
+
+1. `[COUNTER] INIT ...`
+2. `[COUNTER] TAP ...`
+3. `[COUNTER] HOLD_REPEAT ...`
+4. `[COUNTER] RESET ...`
+
+## ปัญหาที่พบบ่อย
+
+1. แตะครั้งเดียวแล้วเหมือนนับซ้ำ: อย่าใช้ `LV_EVENT_PRESSING` ในเวอร์ชันง่าย
+2. กดค้างไม่วิ่ง: ตรวจว่าผูก `LV_EVENT_LONG_PRESSED_REPEAT` แล้ว
+3. ค่าติดลบ: ตรวจ logic clamp ใน `counter_logic_apply_delta()`
+
+ดูรายละเอียดเพิ่มที่ `docs/TROUBLESHOOTING_TH.md`
+
+## เอกสารแยก
+
+1. [ภาพรวมระบบและลำดับการทำงาน](docs/SYSTEM_OVERVIEW_AND_FLOW_TH.md)
+2. [Troubleshooting](docs/TROUBLESHOOTING_TH.md)
+3. [References](docs/REFERENCES_TH.md)
+
+## สรุปหัวข้อ
+
+ตัวอย่างนี้ใช้วิธีที่ง่ายที่สุดเพื่อให้ UX ใช้งานจริงได้: แตะ 1 ครั้งนับ 1 step และกดค้างด้วย `LONG_PRESSED_REPEAT` เพื่อวิ่งเร็วขึ้น
+
+
+
