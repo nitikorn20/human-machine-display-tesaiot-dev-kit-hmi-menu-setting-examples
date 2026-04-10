@@ -1,84 +1,112 @@
-# Human Machine Display with TESAIoT Dev Kit
+# EP04 Menu Navigation (HMI Menu & Setting)
 
-Code examples for the `HMI Menu & Setting` section of the course. This repository is organized by lesson branch so learners can focus on one runnable project at a time without splitting the material into many repositories.
+เอกสารนี้ใช้กับตัวอย่าง `ep04_menu_navigation` เวอร์ชันปัจจุบัน (LVGL v9.2, Level 1)
 
-## Branch Policy
+## เป้าหมาย
 
-- `main` is an index branch only. It is used for navigation, branch mapping, and clone instructions.
-- `ep01` to `ep07` are lesson branches. Each branch is a standalone snapshot for one episode.
-- These episode branches are not intended to be merged back into `main`.
-- GitHub may show `Compare & pull request` suggestions for recent branch pushes. In this repository, those suggestions can be ignored.
+1. เข้าใจโครงหน้า `Header / Top Tabs / Content / Footer`
+2. เปลี่ยนหน้าได้จากทั้ง Top Tabs และ Sidebar
+3. ใช้ `lv_menu` ทำ sidebar ที่ย่อ/ขยายได้
+4. เข้าใจการทำ active highlight ตามหน้าปัจจุบัน
 
-## Repository Layout
+## โครงไฟล์ที่ใช้จริง
 
-- `main`: index branch for course navigation, branch map, and clone instructions
-- `ep01-basic-label`: first LVGL label screen with logo, title, and subtitle
-- `ep02-button-event`: button event handling and counter logic
-- `ep03-text-input-keyboard`: text input, keyboard, and mode switching
-- `ep04-menu-navigation`: menu shell with header, tabs, and page routing
-- `ep05-wifi-list`: dynamic WiFi scan list and AP selection flow
-- `ep06-wifi-profile-nvm`: WiFi profile form with save/load/clear to NVM
-- `ep07-final-wifi-manager`: final WiFi Manager runtime flow
+1. `proj_cm55/app_ui/nav/ui_menu_navigation.c`
+2. `proj_cm55/app_ui/nav/menu_nav_logic.c`
+3. `proj_cm55/app_ui/nav/menu_nav_logic.h`
+4. `proj_cm55/app_ui/nav/ui_menu_layout.h`
+5. `proj_cm55/app_ui/assets/app_logo.c`
+6. `proj_cm55/app_ui/assets/app_logo.h`
+7. `proj_cm55/main.c`
 
-## Quick Links
+## ภาพรวมการทำงาน
 
-- [EP01: Basic Label](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep01-basic-label)
-- [EP02: Button Event](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep02-button-event)
-- [EP03: Text Input Keyboard](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep03-text-input-keyboard)
-- [EP04: Menu Navigation](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep04-menu-navigation)
-- [EP05: WiFi List](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep05-wifi-list)
-- [EP06: WiFi Profile NVM](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep06-wifi-profile-nvm)
-- [EP07: Final WiFi Manager](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep07-final-wifi-manager)
+1. ปุ่ม `Settings` ใน Header ใช้ย่อ/ขยาย Sidebar
+2. Top Tabs (`Home/WiFi/Display/Info`) เปลี่ยนหน้าหลักได้ทันที
+3. ปุ่ม `Back` กลับไปหน้า `Home`
+4. Sidebar มีเมนู 3 รายการ (`WiFi/Display/Device`)
+5. Footer แสดงสถานะหน้า + โลโก้ (ซ้าย/ขวา)
 
-## Learning Path
+## ลำดับ Workshop (แนะนำ)
 
-| Episode | Branch | Open | Focus |
-| --- | --- | --- | --- |
-| EP01 | `ep01-basic-label` | [Open EP01](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep01-basic-label) | static label screen, title/subtitle layout, first LVGL UI |
-| EP02 | `ep02-button-event` | [Open EP02](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep02-button-event) | button callbacks, state updates, counter flow |
-| EP03 | `ep03-text-input-keyboard` | [Open EP03](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep03-text-input-keyboard) | textarea, keyboard, realtime vs confirmed input |
-| EP04 | `ep04-menu-navigation` | [Open EP04](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep04-menu-navigation) | header, tabs, sidebar, menu routing |
-| EP05 | `ep05-wifi-list` | [Open EP05](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep05-wifi-list) | WiFi scan flow, polling, AP list rendering |
-| EP06 | `ep06-wifi-profile-nvm` | [Open EP06](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep06-wifi-profile-nvm) | WiFi profile form, NVM persistence, load/save/clear |
-| EP07 | `ep07-final-wifi-manager` | [Open EP07](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep07-final-wifi-manager) | final WiFi Manager with connect, disconnect, retry, auto-connect |
+### Step 1: ตรวจ entrypoint
 
-## Clone a Specific Episode
+- ตรวจ `main.c` ว่าเรียก `ui_menu_navigation_create()`
 
-Clone only the branch you need:
+### Step 2: อ่านโครง UI จาก `ui_menu_navigation.c`
+
+- ส่วนที่ต้องสังเกต:
+1. สร้าง `header`
+2. สร้าง `top_nav`
+3. สร้าง `content` และ `lv_menu`
+4. สร้าง `footer`
+
+### Step 3: อ่านโครงหน้าเต็ม content
+
+- ฟังก์ชันหลัก: `create_full_content_page(...)`
+- ทุก `page_xxx` ใช้ panel เต็มพื้นที่เท่ากัน
+
+### Step 4: อ่านโครง sidebar
+
+- ฟังก์ชันหลัก: `create_sidebar_link(...)`
+- Sidebar ใช้ลิงก์เมนู 3 รายการสำหรับสลับหน้า
+
+### Step 5: อ่าน logic นำทาง
+
+- ไฟล์: `menu_nav_logic.c`
+- ฟังก์ชันสำคัญ:
+1. `menu_nav_set_page(...)`
+2. `menu_nav_apply_sidebar_state(...)`
+3. `menu_nav_apply_active_state(...)`
+4. `menu_nav_queue_page_switch(...)` (ใช้ deferred switch ลดโอกาสค้างหลัง toggle sidebar)
+
+### Step 6: ปรับหน้าตาจาก layout เดียว
+
+- แก้ใน `ui_menu_layout.h` เท่านั้น เช่น:
+1. สี
+2. ขนาดปุ่ม
+3. ระยะ padding
+4. สเกลโลโก้
+
+### Step 7: Build และทดสอบ
 
 ```bash
-git clone --branch ep01-basic-label --single-branch https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples.git
+make build
+make program
 ```
 
-Or clone once and switch branches:
+## เช็กลิสต์ผลลัพธ์บนบอร์ด
 
-```bash
-git clone https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples.git
-cd human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples
-git switch ep07-final-wifi-manager
+1. หน้าจอเริ่มที่ `Home`
+2. Top Tabs กดเปลี่ยนหน้าได้ครบ
+3. `Settings` เปิด/ปิด Sidebar ได้
+4. เมนูใน Sidebar กดเปลี่ยนหน้าได้
+5. Active highlight ตรงกับหน้าปัจจุบัน
+6. Footer: ข้อความอยู่ซ้าย โลโก้อยู่ขวา
+7. ไม่มีการซ้อนทับที่ทำให้กดปุ่มไม่ได้
+
+## Serial Log
+
+ตั้งค่าใน `menu_nav_logic.c`:
+
+```c
+#define MENU_NAV_LOG_ENABLE (1)
 ```
 
-## Build Prerequisites
+ตัวอย่าง log (เวอร์ชันสอน):
 
-- ModusToolbox with `make` available in terminal
-- TESAIoT Dev Kit / KIT_PSE84_AI target setup used by the lessons
-- 4.3-inch display and any runtime hardware required by the selected episode
+1. `[MENU_NAV] INIT ...`
+2. `[MENU_NAV] PAGE -> ...`
+3. `[MENU_NAV] SIDEBAR expanded/collapsed`
+4. `[MENU_NAV] BACK -> Home`
+5. `[MENU_NAV] BACK ignored (already Home)`
 
-## Build Flow
+หมายเหตุ: ในโค้ดปัจจุบันปิด log debug เชิงวิเคราะห์แล้ว (`[TOUCH]`, `[STATE]`, `[CB]`)
 
-Each episode branch keeps the original embedded project at the repository root. In most branches, the CM55 build flow is:
+## เอกสารเสริม
 
-```bash
-cd proj_cm55
-make getlibs
-make build_proj TOOLCHAIN=GCC_ARM CONFIG=Debug
-make program TOOLCHAIN=GCC_ARM CONFIG=Debug
-```
-
-Check the branch `README.md` for branch-specific notes, expected runtime behavior, and troubleshooting details.
-
-## Notes
-
-- This repository publishes code examples only.
-- The full teaching outline and lesson planning remain in the internal training workspace.
-- This repository covers `HMI Menu & Setting` only.
+1. [System Overview](docs/SYSTEM_OVERVIEW_AND_FLOW_TH.md)
+2. [Troubleshooting](docs/TROUBLESHOOTING_TH.md)
+3. [Design and Implementation](docs/design_and_implementation.md)
+4. [Using the Code Example](docs/using_the_code_example.md)
+5. [References](docs/REFERENCES_TH.md)
