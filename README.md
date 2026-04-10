@@ -1,84 +1,89 @@
-# Human Machine Display with TESAIoT Dev Kit
+# EP07 Final WiFi Manager (HMI Menu & Setting)
 
-Code examples for the `HMI Menu & Setting` section of the course. This repository is organized by lesson branch so learners can focus on one runnable project at a time without splitting the material into many repositories.
+EP07 เป็นตัวอย่างสรุปสำหรับใช้งานจริงของ WiFi Manager บน CM55 single-core
 
-## Branch Policy
+1. `Home` = Runtime status + ปุ่มควบคุม `Connect Saved / Disconnect / Retry`
+2. `WiFi Scan` = สแกน AP จริงและเลือก AP ไปหน้า Profile
+3. `WiFi Profile` = จัดการ SSID/Password/Security/Auto Connect + Save/Load/Clear NVM
 
-- `main` is an index branch only. It is used for navigation, branch mapping, and clone instructions.
-- `ep01` to `ep07` are lesson branches. Each branch is a standalone snapshot for one episode.
-- These episode branches are not intended to be merged back into `main`.
-- GitHub may show `Compare & pull request` suggestions for recent branch pushes. In this repository, those suggestions can be ignored.
+## เป้าหมายการเรียนรู้
 
-## Repository Layout
+1. ออกแบบ service แยกจาก UI และสื่อสารผ่าน snapshot
+2. ทำ auto connect ตอนบูตจาก profile ที่บันทึกใน NVM
+3. ทำ reconnect backoff หลัง link หลุด (1s/2s/5s/10s)
+4. แสดง internet health ผ่าน gateway ping บนหน้า Home
+5. กันงานชนกันด้วย command queue และ scan guard
 
-- `main`: index branch for course navigation, branch map, and clone instructions
-- `ep01-basic-label`: first LVGL label screen with logo, title, and subtitle
-- `ep02-button-event`: button event handling and counter logic
-- `ep03-text-input-keyboard`: text input, keyboard, and mode switching
-- `ep04-menu-navigation`: menu shell with header, tabs, and page routing
-- `ep05-wifi-list`: dynamic WiFi scan list and AP selection flow
-- `ep06-wifi-profile-nvm`: WiFi profile form with save/load/clear to NVM
-- `ep07-final-wifi-manager`: final WiFi Manager runtime flow
+## ไฟล์สำคัญ
 
-## Quick Links
+1. `proj_cm55/main.c`
+2. `proj_cm55/app_ui/nav/ui_menu_navigation.c`
+3. `proj_cm55/app_ui/nav/menu_nav_logic.c`
+4. `proj_cm55/app_ui/wifi_conn/wifi_connection_service.c`
+5. `proj_cm55/app_ui/wifi_conn/ui_wifi_status_page.c`
+6. `proj_cm55/app_ui/wifi_list/ui_wifi_list_page.c`
+7. `proj_cm55/app_ui/wifi_list/wifi_scan_service.c`
+8. `proj_cm55/app_ui/wifi_profile/ui_wifi_profile_page.c`
+9. `proj_cm55/app_ui/wifi_profile/wifi_profile_store.c`
 
-- [EP01: Basic Label](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep01-basic-label)
-- [EP02: Button Event](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep02-button-event)
-- [EP03: Text Input Keyboard](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep03-text-input-keyboard)
-- [EP04: Menu Navigation](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep04-menu-navigation)
-- [EP05: WiFi List](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep05-wifi-list)
-- [EP06: WiFi Profile NVM](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep06-wifi-profile-nvm)
-- [EP07: Final WiFi Manager](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep07-final-wifi-manager)
+## Runtime Flow
 
-## Learning Path
+1. Boot -> init connection service (ภายใน preinit WiFi stack)
+2. เปิดหน้า `Home` และโหลด profile จาก NVM
+3. ถ้า `auto_connect=true` -> queue connect อัตโนมัติ
+4. ถ้าหลุด AP -> schedule reconnect แบบ backoff
+5. ระหว่างเชื่อมต่อแล้ว -> ping gateway เป็นช่วงเวลาเพื่ออัปเดต `Internet`/`Ping Fail`
+6. ถ้าผู้ใช้กด `Disconnect` -> หยุด reconnect จนกว่าจะกด connect/retry ใหม่
 
-| Episode | Branch | Open | Focus |
-| --- | --- | --- | --- |
-| EP01 | `ep01-basic-label` | [Open EP01](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep01-basic-label) | static label screen, title/subtitle layout, first LVGL UI |
-| EP02 | `ep02-button-event` | [Open EP02](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep02-button-event) | button callbacks, state updates, counter flow |
-| EP03 | `ep03-text-input-keyboard` | [Open EP03](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep03-text-input-keyboard) | textarea, keyboard, realtime vs confirmed input |
-| EP04 | `ep04-menu-navigation` | [Open EP04](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep04-menu-navigation) | header, tabs, sidebar, menu routing |
-| EP05 | `ep05-wifi-list` | [Open EP05](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep05-wifi-list) | WiFi scan flow, polling, AP list rendering |
-| EP06 | `ep06-wifi-profile-nvm` | [Open EP06](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep06-wifi-profile-nvm) | WiFi profile form, NVM persistence, load/save/clear |
-| EP07 | `ep07-final-wifi-manager` | [Open EP07](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep07-final-wifi-manager) | final WiFi Manager with connect, disconnect, retry, auto-connect |
+## นโยบาย Scan Guard (สำคัญ)
 
-## Clone a Specific Episode
+1. บล็อกปุ่ม Scan เฉพาะสถานะ `Connecting`, `Reconnect Wait`, `Disconnecting`
+2. อนุญาตให้ Scan ได้เมื่อ `Connected` เพื่อให้ผู้ใช้ดู AP อื่นได้
 
-Clone only the branch you need:
+## วิธีใช้งานแบบสั้น (Workshop)
+
+### Step 1: ดึง dependencies (ที่ `proj_cm55`)
 
 ```bash
-git clone --branch ep01-basic-label --single-branch https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples.git
-```
-
-Or clone once and switch branches:
-
-```bash
-git clone https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples.git
-cd human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples
-git switch ep07-final-wifi-manager
-```
-
-## Build Prerequisites
-
-- ModusToolbox with `make` available in terminal
-- TESAIoT Dev Kit / KIT_PSE84_AI target setup used by the lessons
-- 4.3-inch display and any runtime hardware required by the selected episode
-
-## Build Flow
-
-Each episode branch keeps the original embedded project at the repository root. In most branches, the CM55 build flow is:
-
-```bash
-cd proj_cm55
 make getlibs
-make build_proj TOOLCHAIN=GCC_ARM CONFIG=Debug
-make program TOOLCHAIN=GCC_ARM CONFIG=Debug
 ```
 
-Check the branch `README.md` for branch-specific notes, expected runtime behavior, and troubleshooting details.
+### Step 2: Build และ Program (CM55)
 
-## Notes
+```bash
+make build_proj
+make program_proj
+```
 
-- This repository publishes code examples only.
-- The full teaching outline and lesson planning remain in the internal training workspace.
-- This repository covers `HMI Menu & Setting` only.
+### Step 3: ทดสอบบนบอร์ด
+
+1. ไปหน้า `WiFi Profile` แล้ว Save profile
+2. เปิด `Auto Connect` และ Save
+3. รีบูตบอร์ด -> ตรวจว่า Home เชื่อมต่ออัตโนมัติ
+4. ทดสอบ `Disconnect` และ `Retry`
+5. ปิด/เปิด AP เพื่อดู reconnect
+6. ดู `Internet` และ `Ping Fail` บน Home
+
+## Serial Log ที่ควรเห็น
+
+1. `[WIFI_CONN] INIT_OK`
+2. `[WIFI_CONN] CONNECT_START ...`
+3. `[WIFI_CONN] CONNECT_OK` หรือ `CONNECT_FAIL`
+4. `[WIFI_CONN] RECONNECT_SCHEDULED ...`
+5. `[WIFI_CONN] INTERNET_OK` / `[WIFI_CONN] INTERNET_DOWN`
+6. `[WIFI_CONN] DISCONNECT_OK`
+7. `[WIFI_LIST] SCAN_BLOCKED conn_busy` (เมื่อกด scan ในช่วง transition state)
+
+## หมายเหตุสำคัญ
+
+1. EP07 ตัด sidebar/menu ย่อขยายออกเพื่อลดความซับซ้อนของตัวอย่าง
+2. การเชื่อมต่อใช้ profile ล่าสุดจาก NVM
+3. หาก build เจอ `cy_wcm.h` ไม่พบ ให้รัน `make getlibs` ก่อน
+
+## เอกสารประกอบ
+
+1. [System Overview](docs/SYSTEM_OVERVIEW_AND_FLOW_TH.md)
+2. [Troubleshooting](docs/TROUBLESHOOTING_TH.md)
+3. [Design and Implementation](docs/design_and_implementation.md)
+4. [Using the Code Example](docs/using_the_code_example.md)
+5. [References](docs/REFERENCES_TH.md)
