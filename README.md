@@ -1,84 +1,105 @@
-# Human Machine Display with TESAIoT Dev Kit
+# Text Input Keyboard (HMI Menu & Setting)
 
-Code examples for the `HMI Menu & Setting` section of the course. This repository is organized by lesson branch so learners can focus on one runnable project at a time without splitting the material into many repositories.
+เอกสารนี้เป็นเวิร์กช็อประดับเริ่มต้น (Level 1) สำหรับสอน `TextArea + Keyboard + Event` บน LVGL
 
-## Branch Policy
+## ข้อมูล Workshop
 
-- `main` is an index branch only. It is used for navigation, branch mapping, and clone instructions.
-- `ep01` to `ep07` are lesson branches. Each branch is a standalone snapshot for one episode.
-- These episode branches are not intended to be merged back into `main`.
-- GitHub may show `Compare & pull request` suggestions for recent branch pushes. In this repository, those suggestions can be ignored.
+- หัวข้อ: `Text Input Keyboard`
+- ระดับ: `Level 1`
+- เวลาเรียนวิดีโอแนะนำ: `<= 5 นาที`
+- ผลลัพธ์ที่คาดหวัง:
+1. มี output แบบ realtime จาก Input A
+2. มี output แบบ confirm จาก Input B (อัปเดตเมื่อกด OK)
+3. เลือกโหมด keyboard ได้ผ่าน dropdown (`Normal/Number`)
+4. หน้าเริ่มต้นไม่แสดง scrollbar
 
-## Repository Layout
+## โครงงานและไฟล์ที่ใช้
 
-- `main`: index branch for course navigation, branch map, and clone instructions
-- `ep01-basic-label`: first LVGL label screen with logo, title, and subtitle
-- `ep02-button-event`: button event handling and counter logic
-- `ep03-text-input-keyboard`: text input, keyboard, and mode switching
-- `ep04-menu-navigation`: menu shell with header, tabs, and page routing
-- `ep05-wifi-list`: dynamic WiFi scan list and AP selection flow
-- `ep06-wifi-profile-nvm`: WiFi profile form with save/load/clear to NVM
-- `ep07-final-wifi-manager`: final WiFi Manager runtime flow
+- โปรเจค: `ep03_text_input_keyboard`
+- ไฟล์หลัก:
+1. `proj_cm55/app_ui/ui_text_input_keyboard.c` (สร้าง widget + bind event)
+2. `proj_cm55/app_ui/ui_text_input_layout.h` (ค่าตำแหน่ง/ขนาด UI)
+3. `proj_cm55/app_ui/text_input_logic.c` (logic ของ event)
+4. `proj_cm55/app_ui/text_input_logic.h`
+5. `proj_cm55/main.c`
 
-## Quick Links
+## แนวทางจัดระเบียบไฟล์
 
-- [EP01: Basic Label](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep01-basic-label)
-- [EP02: Button Event](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep02-button-event)
-- [EP03: Text Input Keyboard](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep03-text-input-keyboard)
-- [EP04: Menu Navigation](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep04-menu-navigation)
-- [EP05: WiFi List](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep05-wifi-list)
-- [EP06: WiFi Profile NVM](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep06-wifi-profile-nvm)
-- [EP07: Final WiFi Manager](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep07-final-wifi-manager)
+1. `ui_text_input_layout.h`
+- แก้ค่าหน้าตาอย่างเดียว: x/y, width/height, scale
 
-## Learning Path
+2. `ui_text_input_keyboard.c`
+- สร้าง widget และผูก callback
+- มีคำสั่งปิด scroll ของหน้า
 
-| Episode | Branch | Open | Focus |
-| --- | --- | --- | --- |
-| EP01 | `ep01-basic-label` | [Open EP01](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep01-basic-label) | static label screen, title/subtitle layout, first LVGL UI |
-| EP02 | `ep02-button-event` | [Open EP02](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep02-button-event) | button callbacks, state updates, counter flow |
-| EP03 | `ep03-text-input-keyboard` | [Open EP03](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep03-text-input-keyboard) | textarea, keyboard, realtime vs confirmed input |
-| EP04 | `ep04-menu-navigation` | [Open EP04](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep04-menu-navigation) | header, tabs, sidebar, menu routing |
-| EP05 | `ep05-wifi-list` | [Open EP05](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep05-wifi-list) | WiFi scan flow, polling, AP list rendering |
-| EP06 | `ep06-wifi-profile-nvm` | [Open EP06](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep06-wifi-profile-nvm) | WiFi profile form, NVM persistence, load/save/clear |
-| EP07 | `ep07-final-wifi-manager` | [Open EP07](https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples/tree/ep07-final-wifi-manager) | final WiFi Manager with connect, disconnect, retry, auto-connect |
+3. `text_input_logic.c`
+- คุม behavior ทั้งหมดของ input, keyboard, dropdown
 
-## Clone a Specific Episode
+## ขั้นตอน Workshop
 
-Clone only the branch you need:
+### Step 1: ตรวจ entrypoint
 
-```bash
-git clone --branch ep01-basic-label --single-branch https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples.git
+- ตรวจใน `proj_cm55/main.c` ว่าเรียก `ui_text_input_keyboard_create()`
+
+### Step 2: ตรวจ layout และ widget
+
+- ทำใน `proj_cm55/app_ui/ui_text_input_keyboard.c`
+- ค่า layout อยู่ที่ `proj_cm55/app_ui/ui_text_input_layout.h`
+- องค์ประกอบที่ต้องมี:
+1. `Input A (Realtime)` + `Realtime Label`
+2. `Input B (Confirmed on OK)` + `Confirmed Label`
+3. `Keyboard Mode` dropdown
+4. Keyboard ซ่อนตอนเริ่มต้น
+
+### Step 3: ปิด scrollbar ของหน้า
+
+```c
+lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
+lv_obj_set_scrollbar_mode(screen, LV_SCROLLBAR_MODE_OFF);
 ```
 
-Or clone once and switch branches:
+### Step 4: ผูก event หลัก
+
+1. Input A/B: `LV_EVENT_CLICKED` + `LV_EVENT_FOCUSED` เพื่อเปิด keyboard
+2. Input A: `LV_EVENT_VALUE_CHANGED` เพื่ออัปเดต Realtime Label
+3. Keyboard: `LV_EVENT_READY` / `LV_EVENT_CANCEL`
+4. Dropdown: `LV_EVENT_VALUE_CHANGED` เพื่อเปลี่ยน mode เท่านั้น
+
+### Step 5: Build และ Flash
 
 ```bash
-git clone https://github.com/nitikorn20/human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples.git
-cd human-machine-display-tesaiot-dev-kit-hmi-menu-setting-examples
-git switch ep07-final-wifi-manager
+make build
+make program
 ```
 
-## Build Prerequisites
+### Step 6: ตรวจผลลัพธ์
 
-- ModusToolbox with `make` available in terminal
-- TESAIoT Dev Kit / KIT_PSE84_AI target setup used by the lessons
-- 4.3-inch display and any runtime hardware required by the selected episode
+1. ตอนเปิดหน้า: ไม่มี scrollbar
+2. แตะ Input A: keyboard เปิด และพิมพ์แล้ว Realtime Label เปลี่ยนทันที
+3. แตะ Input B: keyboard เปิด และ Confirmed Label เปลี่ยนเมื่อกด `OK`
+4. กด `Cancel`: ไม่ยืนยันค่าใหม่ของ Confirmed Label
+5. เปลี่ยนเป็น `Number`: รับเฉพาะ `0-9`
 
-## Build Flow
+## Serial Monitor Log
 
-Each episode branch keeps the original embedded project at the repository root. In most branches, the CM55 build flow is:
+ใน `proj_cm55/app_ui/text_input_logic.c`:
 
-```bash
-cd proj_cm55
-make getlibs
-make build_proj TOOLCHAIN=GCC_ARM CONFIG=Debug
-make program TOOLCHAIN=GCC_ARM CONFIG=Debug
-```
+1. `#define TEXT_INPUT_LOG_ENABLE (1)` เปิด log
+2. เปลี่ยนเป็น `(0)` เพื่อปิด log
 
-Check the branch `README.md` for branch-specific notes, expected runtime behavior, and troubleshooting details.
+ข้อความที่ควรเห็น:
 
-## Notes
+1. `[TEXT_INPUT] INIT ...`
+2. `[TEXT_INPUT] MODE_NORMAL ...` / `MODE_NUMBER ...`
+3. `[TEXT_INPUT] KB_SHOW ...` / `KB_HIDE ...`
+4. `[TEXT_INPUT] REALTIME ...`
+5. `[TEXT_INPUT] CONFIRM ...`
+6. `[TEXT_INPUT] CANCEL ...`
 
-- This repository publishes code examples only.
-- The full teaching outline and lesson planning remain in the internal training workspace.
-- This repository covers `HMI Menu & Setting` only.
+## เอกสารแยก
+
+1. [ภาพรวมระบบและลำดับการทำงาน](docs/SYSTEM_OVERVIEW_AND_FLOW_TH.md)
+2. [Troubleshooting](docs/TROUBLESHOOTING_TH.md)
+3. [Design and Implementation](docs/design_and_implementation.md)
+4. [Using the Code Example](docs/using_the_code_example.md)
+5. [References](docs/REFERENCES_TH.md)
